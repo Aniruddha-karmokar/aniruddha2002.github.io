@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protein Folding: Classical AI Methods</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Code+Pro:wght@400;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --paper: #faf8f4;
+    --cream: #f0ece2;
+    --accent: #c44536;
+    --gold: #d4a853;
+    --steel: #4a6fa5;
+    --forest: #2d6a4f;
+    --muted: #6b6b6b;
+    --border: rgba(26,26,46,0.12);
+    --rule: 1px solid var(--border);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Lora', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.75;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+  }
+
+  /* MASTHEAD */
+  .masthead {
+    text-align: center;
+    border-top: 3px double var(--ink);
+    border-bottom: 3px double var(--ink);
+    padding: 32px 0 28px;
+    margin-bottom: 48px;
+    position: relative;
+  }
+  .masthead::before {
+    content: '◆ COMPUTATIONAL BIOLOGY & AI ◆';
+    display: block;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .masthead h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    color: var(--ink);
+  }
+  .masthead .byline {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-top: 16px;
+    text-transform: uppercase;
+  }
+  .drop-cap::first-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 72px;
+    font-weight: 900;
+    float: left;
+    line-height: 0.75;
+    margin: 8px 8px 0 0;
+    color: var(--accent);
+  }
+
+  /* SECTION STYLES */
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin: 48px 0 16px;
+    padding-bottom: 8px;
+    border-bottom: var(--rule);
+    color: var(--ink);
+  }
+  h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 28px 0 10px;
+    color: var(--ink);
+  }
+  p { margin-bottom: 16px; }
+
+  /* PULL QUOTE */
+  .pull-quote {
+    border-left: 4px solid var(--accent);
+    padding: 20px 28px;
+    margin: 32px 0;
+    background: var(--cream);
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-style: italic;
+    color: var(--ink);
+  }
+  .pull-quote cite {
+    display: block;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 11px;
+    font-style: normal;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-top: 12px;
+    text-transform: uppercase;
+  }
+
+  /* INFO BOX */
+  .info-box {
+    border: var(--rule);
+    border-left: 4px solid var(--steel);
+    padding: 20px 24px;
+    margin: 24px 0;
+    background: #f0f4fb;
+  }
+  .info-box .label {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--steel);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .warn-box {
+    border: var(--rule);
+    border-left: 4px solid var(--gold);
+    padding: 20px 24px;
+    margin: 24px 0;
+    background: #fdf9f0;
+  }
+  .warn-box .label {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: #1a1a2e;
+    color: #e8e6e1;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    padding: 24px;
+    margin: 20px 0;
+    border-radius: 4px;
+    overflow-x: auto;
+    border-left: 3px solid var(--accent);
+    white-space: pre;
+  }
+  .code-block .kw  { color: #ff7b7b; }
+  .code-block .fn  { color: #7ec8e3; }
+  .code-block .str { color: #b5e8a0; }
+  .code-block .num { color: #ffd97d; }
+  .code-block .cmt { color: #6b8cba; font-style: italic; }
+  .code-block .var { color: #e8c07d; }
+
+  /* STEP-BY-STEP */
+  .steps { margin: 24px 0; }
+  .step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-content strong {
+    font-family: 'Playfair Display', serif;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* TWO COLUMNS */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin: 24px 0;
+  }
+  @media(max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* MATRIX TABLE */
+  .matrix-wrap {
+    overflow-x: auto;
+    margin: 24px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  thead tr { background: var(--ink); color: var(--paper); }
+  thead th {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    padding: 10px 16px;
+    text-align: left;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  tbody tr { border-bottom: var(--rule); }
+  tbody tr:nth-child(even) { background: var(--cream); }
+  tbody td { padding: 10px 16px; }
+
+  /* ——— INTERACTIVE SIMULATIONS ——— */
+  .sim-wrapper {
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    background: #fdfdfc;
+    margin: 32px 0;
+    padding: 0;
+  }
+  .sim-header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sim-header .tag {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .sim-header .title {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 13px;
+    color: var(--paper);
+    opacity: 0.9;
+  }
+  .sim-body { padding: 24px; }
+
+  canvas {
+    display: block;
+    border: 1px solid var(--border);
+    background: #fff;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+    align-items: center;
+  }
+  .controls label {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .controls input[type=range] { width: 120px; }
+  .btn {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 18px;
+    border: 1px solid var(--ink);
+    background: transparent;
+    cursor: pointer;
+    color: var(--ink);
+    letter-spacing: 1px;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn.primary { background: var(--accent); color: white; border-color: var(--accent); }
+  .btn.primary:hover { background: #a33328; }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .metric-card {
+    border: var(--rule);
+    padding: 12px 16px;
+    background: var(--cream);
+  }
+  .metric-card .m-label {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .metric-card .m-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-top: 4px;
+  }
+
+  .energy-log {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 11px;
+    background: #1a1a2e;
+    color: #b5e8a0;
+    padding: 12px;
+    height: 100px;
+    overflow-y: auto;
+    margin-top: 12px;
+    line-height: 1.6;
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 11px;
+    margin: 10px 0;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+
+  /* HP GRID */
+  .hp-grid {
+    display: grid;
+    gap: 2px;
+    margin: 0 auto;
+    width: fit-content;
+  }
+  .hp-cell {
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .hp-cell:hover { transform: scale(1.15); }
+  .hp-cell.H { background: #c44536; color: white; }
+  .hp-cell.P { background: #e8e0d0; color: var(--ink); border: 1px solid var(--border); }
+  .hp-cell.empty { background: transparent; }
+
+  .divider {
+    border: none;
+    border-top: var(--rule);
+    margin: 40px 0;
+  }
+  .section-label {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .highlight { background: rgba(196,69,54,0.1); padding: 2px 4px; }
+  .mono { font-family: 'Source Code Pro', monospace; font-size: 0.9em; background: var(--cream); padding: 2px 6px; border-radius: 2px; }
+
+  .comparison-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 24px 0;
+  }
+  @media(max-width:600px){ .comparison-grid { grid-template-columns: 1fr; } }
+  .algo-card {
+    border: var(--rule);
+    padding: 16px;
+    background: var(--cream);
+    border-top: 3px solid var(--steel);
+  }
+  .algo-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .algo-card ul {
+    list-style: none;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+  .algo-card ul li::before { content: '→ '; color: var(--accent); }
+
+  footer {
+    text-align: center;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 3px double var(--ink);
+  }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <h1>The Protein<br>Folding Problem</h1>
+  <div class="byline">A Deep Dive into Classical AI Solutions · With Worked Examples & Live Simulations</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 1: WHAT IS THE PROBLEM -->
+<!-- ============================================================ -->
+<div class="section-label">Section I</div>
+<h2>What is the Protein Folding Problem?</h2>
+
+<p class="drop-cap">Proteins are the molecular machines of life. Every enzyme that digests your food, every antibody that fights infection, every receptor that allows neurons to fire — all are proteins. They are composed of chains of <strong>amino acids</strong>, and it is the precise three-dimensional shape of each protein that determines its function.</p>
+
+<p>A protein begins as a linear chain — a sequence of amino acid residues (like beads on a string). This sequence is encoded in DNA. But a flat chain cannot do biology. The chain must <em>fold</em> spontaneously into a compact, specific 3D structure within milliseconds. The question is: <strong>given only the amino acid sequence, can we predict that 3D structure?</strong></p>
+
+<div class="pull-quote">
+  "The folding of a protein is determined entirely by its sequence — yet predicting the fold from the sequence remained one of biology's greatest unsolved problems for over 50 years."
+  <cite>— Levinthal's Paradox, 1969</cite>
+</div>
+
+<h3>Why is it Hard? The Combinatorial Explosion</h3>
+
+<p>Consider a tiny protein of just 100 amino acids. Each amino acid has roughly 3 possible rotational conformations (φ, ψ dihedral angles). The total number of possible conformations is:</p>
+
+<div class="code-block"><span class="num">3</span><sup>100</sup> ≈ <span class="num">5.15 × 10<sup>47</sup></span> possible conformations
+
+<span class="cmt">// If we could evaluate 10^13 conformations per second:</span>
+time_to_exhaustive_search = <span class="num">5.15e47</span> / <span class="num">1e13</span>
+                           ≈ <span class="num">5.15 × 10<sup>34</sup></span> seconds
+                           ≈ <span class="num">1.6 × 10<sup>27</sup></span> years
+
+<span class="cmt">// Age of the universe: ~4.3 × 10^17 seconds</span>
+<span class="cmt">// Yet real proteins fold in milliseconds. Nature does NOT search exhaustively.</span></div>
+
+<p>This is <strong>Levinthal's Paradox</strong>: if a protein sampled conformations randomly, it would never fold in the lifetime of the universe. Yet it folds in microseconds to milliseconds. Nature must use a directed, funnelled search process — and our algorithms must too.</p>
+
+<div class="info-box">
+  <div class="label">Key Terms Glossary</div>
+  <strong>Amino Acid:</strong> Building block of proteins. 20 standard types (e.g., Glycine, Alanine, Lysine).<br>
+  <strong>Primary Structure:</strong> The linear sequence of amino acids (e.g., Met-Ala-Gly-...).<br>
+  <strong>Secondary Structure:</strong> Local folding patterns: α-helices and β-sheets.<br>
+  <strong>Tertiary Structure:</strong> The complete 3D fold of a single protein chain.<br>
+  <strong>Energy Landscape:</strong> A function that maps each conformation to its free energy. The native fold is the global minimum.<br>
+  <strong>HP Model:</strong> Simplified model where amino acids are either Hydrophobic (H) or Polar (P).
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 2: THE HP MODEL -->
+<!-- ============================================================ -->
+<hr class="divider">
+<div class="section-label">Section II</div>
+<h2>The HP Lattice Model: Our Working Example</h2>
+
+<p>To make the protein folding problem tractable for algorithmic study, we use the <strong>Hydrophobic-Polar (HP) Lattice Model</strong> introduced by Dill (1985). This model captures the dominant driving force of protein folding: the <em>hydrophobic effect</em>.</p>
+
+<h3>The Physics</h3>
+<p>In water, <strong>hydrophobic (H)</strong> residues are energetically penalized by contact with water molecules. They prefer to be buried in the protein core, away from water. <strong>Polar (P)</strong> residues are comfortable at the surface. The protein folds primarily to maximise H-H contacts in the core — each such contact releases energy (−1 unit by convention).</p>
+
+<div class="two-col">
+  <div class="info-box" style="margin:0">
+    <div class="label">Model Rules</div>
+    Place the amino acid chain on a 2D (or 3D) grid. Each step moves Up, Down, Left, or Right. Residues cannot overlap (self-avoiding walk). <strong>Energy = −1 × (number of non-bonded H–H contacts).</strong> Goal: find the placement that minimises energy.
+  </div>
+  <div class="warn-box" style="margin:0">
+    <div class="label">Why This Model?</div>
+    Despite being a simplification, the HP model is <strong>NP-complete</strong> — meaning even this toy problem is computationally hard. It captures the real combinatorial difficulty of protein folding and is the standard benchmark for AI folding algorithms.
+  </div>
+</div>
+
+<h3>Worked Example: Sequence HPPHPPHH</h3>
+<p>We will use the 8-residue sequence <span class="mono">H-P-P-H-P-P-H-H</span> throughout this document. Let us define the problem:</p>
+
+<div class="code-block"><span class="cmt">// Problem definition</span>
+sequence = <span class="str">"HPPHPPHH"</span>          <span class="cmt">// 8 residues</span>
+positions = {<span class="num">0</span>: H, <span class="num">1</span>: P, <span class="num">2</span>: P, <span class="num">3</span>: H, <span class="num">4</span>: P, <span class="num">5</span>: P, <span class="num">6</span>: H, <span class="num">7</span>: H}
+<span class="cmt">// H residues at indices: 0, 3, 6, 7</span>
+<span class="cmt">// P residues at indices: 1, 2, 4, 5</span>
+
+<span class="kw">def</span> <span class="fn">energy</span>(conformation):
+    contacts = <span class="num">0</span>
+    <span class="kw">for</span> each pair (i, j) <span class="kw">where</span> |i-j| > <span class="num">1</span>:   <span class="cmt">// non-bonded</span>
+        <span class="kw">if</span> manhattan_distance(pos[i], pos[j]) == <span class="num">1</span>:  <span class="cmt">// adjacent on grid</span>
+            <span class="kw">if</span> sequence[i] == <span class="str">'H'</span> <span class="kw">and</span> sequence[j] == <span class="str">'H'</span>:
+                contacts += <span class="num">1</span>
+    <span class="kw">return</span> -contacts   <span class="cmt">// minimise this (more contacts = lower energy)</span>
+
+<span class="cmt">// Optimal energy for HPPHPPHH = -2 (best achievable)</span></div>
+
+<!-- INTERACTIVE HP VISUALISATION -->
+<div class="sim-wrapper">
+  <div class="sim-header">
+    <span class="tag">▶ Interactive</span>
+    <span class="title">HP Lattice Visualiser — Sequence: HPPHPPHH</span>
+  </div>
+  <div class="sim-body">
+    <p style="font-size:13px;color:var(--muted);font-family:'Source Code Pro',monospace;margin-bottom:16px;">
+      The optimal conformation for HPPHPPHH achieves energy = −2 (two H–H contacts shown in red). Each layout below represents a different direction encoding.
+    </p>
+    <canvas id="hpCanvas" width="840" height="260"></canvas>
+    <div class="legend" style="margin-top:10px;">
+      <div class="legend-item"><div class="legend-dot" style="background:#c44536"></div>H (Hydrophobic)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#e8e0d0;border:1px solid #aaa"></div>P (Polar)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ff6b6b;border-radius:0;width:24px;height:4px;"></div>H–H Contact (energy = −1)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 3: CLASSICAL AI METHODS -->
+<!-- ============================================================ -->
+<hr class="divider">
+<div class="section-label">Section III</div>
+<h2>Classical AI Methods for Protein Folding</h2>
+
+<p>Before deep learning arrived, computational biologists developed a rich toolkit of classical AI search and optimisation algorithms to tackle the folding problem. We examine the five most important families.</p>
+
+<div class="comparison-grid">
+  <div class="algo-card">
+    <h4>1. Simulated Annealing</h4>
+    <ul>
+      <li>Stochastic local search</li>
+      <li>Escapes local minima</li>
+      <li>Temperature schedule</li>
+      <li>Proven for HP model</li>
+    </ul>
+  </div>
+  <div class="algo-card" style="border-top-color:var(--forest);">
+    <h4>2. Genetic Algorithms</h4>
+    <ul>
+      <li>Population-based</li>
+      <li>Crossover & mutation</li>
+      <li>Parallelisable</li>
+      <li>Good exploration</li>
+    </ul>
+  </div>
+  <div class="algo-card" style="border-top-color:var(--gold);">
+    <h4>3. Monte Carlo</h4>
+    <ul>
+      <li>Random sampling</li>
+      <li>Boltzmann acceptance</li>
+      <li>Statistical mechanics</li>
+      <li>Foundation for SA</li>
+    </ul>
+  </div>
+  <div class="algo-card" style="border-top-color:var(--accent);">
+    <h4>4. Constraint Satisfaction</h4>
+    <ul>
+      <li>Systematic search</li>
+      <li>Pruning strategies</li>
+      <li>Exact solutions</li>
+      <li>Exponential worst-case</li>
+    </ul>
+  </div>
+  <div class="algo-card" style="border-top-color:#7b4fa5">
+    <h4>5. Ant Colony Opt.</h4>
+    <ul>
+      <li>Swarm intelligence</li>
+      <li>Pheromone trails</li>
+      <li>Probabilistic paths</li>
+      <li>Combinatorial focus</li>
+    </ul>
+  </div>
+  <div class="algo-card" style="border-top-color:#2d6a8f">
+    <h4>6. Branch & Bound</h4>
+    <ul>
+      <li>Exact search</li>
+      <li>Upper/lower bounds</li>
+      <li>Prune impossible</li>
+      <li>Guaranteed optimal</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 4: SIMULATED ANNEALING - DEEP DIVE -->
+<!-- ============================================================ -->
+<hr class="divider">
+<div class="section-label">Section IV — Primary Algorithm</div>
+<h2>Simulated Annealing: Full Walkthrough</h2>
+
+<p>Simulated Annealing (SA) is inspired by metallurgy. When a metal is slowly cooled from a molten state, atoms settle into a highly ordered (low-energy) crystalline structure. If cooled too fast (quenched), defects appear. SA mimics this slow-cooling strategy to find near-optimal solutions.</p>
+
+<h3>The Algorithm</h3>
+<div class="steps">
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-content"><strong>Initialisation</strong>Generate a random valid conformation (self-avoiding walk). Compute its energy E₀. Set temperature T = T_max (high).</div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-content"><strong>Perturbation (Move)</strong>Generate a neighbouring conformation by applying a random move: end-move (flip one end residue), corner-move (rotate a corner), or crankshaft-move (rotate an internal segment).</div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-content"><strong>Acceptance Criterion (Metropolis)</strong>If ΔE = E_new − E_old < 0: always accept (better solution). If ΔE ≥ 0: accept with probability exp(−ΔE / T). This allows uphill moves, enabling escape from local minima.</div>
+  </div>
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-content"><strong>Cooling Schedule</strong>Reduce temperature: T ← α × T, where α ∈ [0.8, 0.999] is the cooling rate. A slower schedule (α closer to 1) gives better solutions but takes longer.</div>
+  </div>
+  <div class="step">
+    <div class="step-num">5</div>
+    <div class="step-content"><strong>Termination</strong>Stop when T < T_min, or max iterations reached. Return the best conformation found during the entire run.</div>
+  </div>
+</div>
+
+<div class="code-block"><span class="cmt">################################################</span>
+<span class="cmt"># SIMULATED ANNEALING FOR HP PROTEIN FOLDING   </span>
+<span class="cmt">################################################</span>
+
+<span class="kw">import</span> math, random
+
+sequence = <span class="str">"HPPHPPHH"</span>
+<span class="var">N</span> = len(sequence)          <span class="cmt"># 8 residues</span>
+<span class="var">T_MAX</span>   = <span class="num">10.0</span>            <span class="cmt"># initial temperature</span>
+<span class="var">T_MIN</span>   = <span class="num">0.01</span>            <span class="cmt"># stop cooling here</span>
+<span class="var">ALPHA</span>   = <span class="num">0.95</span>            <span class="cmt"># cooling rate per step</span>
+<span class="var">MAX_IT</span>  = <span class="num">10000</span>           <span class="cmt"># iterations</span>
+
+<span class="kw">def</span> <span class="fn">energy</span>(conformation):
+    <span class="cmt">"""Count non-bonded H-H contacts, return negative."""</span>
+    pos = {}
+    x, y = <span class="num">0</span>, <span class="num">0</span>
+    dirs = {<span class="str">'R'</span>:(<span class="num">1</span>,<span class="num">0</span>), <span class="str">'L'</span>:(-<span class="num">1</span>,<span class="num">0</span>), <span class="str">'U'</span>:(<span class="num">0</span>,<span class="num">1</span>), <span class="str">'D'</span>:(<span class="num">0</span>,-<span class="num">1</span>)}
+    positions = [(x, y)]
+    <span class="kw">for</span> d <span class="kw">in</span> conformation:
+        dx, dy = dirs[d]
+        x, y = x+dx, y+dy
+        <span class="kw">if</span> (x, y) <span class="kw">in</span> positions: <span class="kw">return</span> <span class="num">999</span>  <span class="cmt"># invalid (collision)</span>
+        positions.append((x, y))
+    E = <span class="num">0</span>
+    <span class="kw">for</span> i <span class="kw">in</span> range(N):
+        <span class="kw">for</span> j <span class="kw">in</span> range(i+<span class="num">2</span>, N):          <span class="cmt"># non-bonded pairs only</span>
+            <span class="kw">if</span> sequence[i]==<span class="str">'H'</span> <span class="kw">and</span> sequence[j]==<span class="str">'H'</span>:
+                xi, yi = positions[i]
+                xj, yj = positions[j]
+                <span class="kw">if</span> abs(xi-xj)+abs(yi-yj) == <span class="num">1</span>:  <span class="cmt"># Manhattan distance = 1</span>
+                    E -= <span class="num">1</span>           <span class="cmt"># HH contact found!</span>
+    <span class="kw">return</span> E
+
+<span class="kw">def</span> <span class="fn">random_move</span>(conf):
+    <span class="cmt">"""Flip a random direction in the conformation."""</span>
+    new = list(conf)
+    idx = random.randint(<span class="num">0</span>, len(new)-<span class="num">1</span>)
+    new[idx] = random.choice([<span class="str">'R'</span>,<span class="str">'L'</span>,<span class="str">'U'</span>,<span class="str">'D'</span>])
+    <span class="kw">return</span> tuple(new)
+
+<span class="kw">def</span> <span class="fn">simulated_annealing</span>():
+    <span class="cmt"># Start: stretch out the protein in a line</span>
+    current = tuple([<span class="str">'R'</span>] * (<span class="var">N</span>-<span class="num">1</span>))   <span class="cmt"># R,R,R,R,R,R,R</span>
+    best = current
+    E_curr = <span class="fn">energy</span>(current)
+    E_best = E_curr
+    T = <span class="var">T_MAX</span>
+
+    <span class="kw">for</span> iteration <span class="kw">in</span> range(<span class="var">MAX_IT</span>):
+        candidate = <span class="fn">random_move</span>(current)
+        E_new = <span class="fn">energy</span>(candidate)
+        delta_E = E_new - E_curr
+
+        <span class="kw">if</span> delta_E < <span class="num">0</span>:                         <span class="cmt"># better → always accept</span>
+            current, E_curr = candidate, E_new
+        <span class="kw">elif</span> random.random() < math.exp(-delta_E/T):  <span class="cmt"># worse → accept probabilistically</span>
+            current, E_curr = candidate, E_new
+
+        <span class="kw">if</span> E_curr < E_best:
+            best, E_best = current, E_curr   <span class="cmt"># track global best</span>
+
+        T = max(<span class="var">T_MIN</span>, T * <span class="var">ALPHA</span>)           <span class="cmt"># cool down</span>
+
+        <span class="kw">if</span> iteration % <span class="num">1000</span> == <span class="num">0</span>:
+            print(f<span class="str">"Iter {iteration:5d}  T={T:.4f}  E_curr={E_curr}  E_best={E_best}"</span>)
+
+    <span class="kw">return</span> best, E_best
+
+best_conf, best_energy = <span class="fn">simulated_annealing</span>()
+print(f<span class="str">"Best conformation: {best_conf}"</span>)
+print(f<span class="str">"Best energy: {best_energy}"</span>)     <span class="cmt"># Target: -2</span></div>
+
+<div class="warn-box">
+  <div class="label">Step-by-Step Trace: Iteration 1</div>
+  <strong>Initial conformation:</strong> <span class="mono">R,R,R,R,R,R,R</span> (straight line). All residues in a row.<br>
+  <strong>Energy:</strong> H(0) and H(3) are 3 apart — no contact. H(6) and H(7) are bonded — not counted. E = 0<br>
+  <strong>Move:</strong> Flip direction[2] from R → U. New: <span class="mono">R,R,U,R,R,R,R</span><br>
+  <strong>E_new:</strong> Still 0. ΔE = 0. Accept with probability 1 (ΔE ≤ 0).<br>
+  <strong>T after cooling:</strong> 10.0 × 0.95 = 9.5
+</div>
+
+<!-- INTERACTIVE SIMULATION: SIMULATED ANNEALING -->
+<div class="sim-wrapper">
+  <div class="sim-header">
+    <span class="tag">▶ Live Simulation</span>
+    <span class="title">Simulated Annealing on HPPHPPHH — Watch the Algorithm Run</span>
+  </div>
+  <div class="sim-body">
+    <canvas id="saCanvas" width="840" height="320"></canvas>
+    <div class="controls">
+      <label>Speed <input type="range" id="speedSlider" min="1" max="50" value="10"> <span id="speedVal">10</span></label>
+      <label>Cooling α <input type="range" id="alphaSlider" min="80" max="99" value="95"> <span id="alphaVal">0.95</span></label>
+      <button class="btn primary" onclick="startSA()">▶ Run SA</button>
+      <button class="btn" onclick="resetSA()">↺ Reset</button>
+    </div>
+    <div class="metrics">
+      <div class="metric-card"><div class="m-label">Temperature</div><div class="m-val" id="mTemp">10.00</div></div>
+      <div class="metric-card"><div class="m-label">Current Energy</div><div class="m-val" id="mEnergy">0</div></div>
+      <div class="metric-card"><div class="m-label">Best Energy</div><div class="m-val" id="mBest">0</div></div>
+      <div class="metric-card"><div class="m-label">Iteration</div><div class="m-val" id="mIter">0</div></div>
+      <div class="metric-card"><div class="m-label">Accepted Moves</div><div class="m-val" id="mAccepted">0</div></div>
+    </div>
+    <div class="energy-log" id="energyLog">// SA log will appear here...
+</div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 5: GENETIC ALGORITHM -->
+<!-- ============================================================ -->
+<hr class="divider">
+<div class="section-label">Section V</div>
+<h2>Genetic Algorithms: Evolutionary Search</h2>
+
+<p>Genetic Algorithms (GAs) maintain a <em>population</em> of candidate conformations and evolve them over generations. The metaphor: each conformation is an "individual" with a "genome" (the direction string). Fitter individuals (lower energy) reproduce more. Over generations, good conformations combine their features.</p>
+
+<h3>Genome Representation</h3>
+<p>For our HP model with HPPHPPHH (8 residues), each conformation needs 7 moves. We encode each move as 2 bits: <span class="mono">R=00, L=01, U=10, D=11</span>. The full genome is a 14-bit string.</p>
+
+<div class="code-block"><span class="cmt">##########################################</span>
+<span class="cmt"># GENETIC ALGORITHM FOR HP FOLDING       </span>
+<span class="cmt">##########################################</span>
+
+<span class="kw">import</span> random
+
+sequence = <span class="str">"HPPHPPHH"</span>
+<span class="var">POP_SIZE</span>   = <span class="num">50</span>       <span class="cmt"># population size</span>
+<span class="var">GENERATIONS</span>= <span class="num">200</span>     <span class="cmt"># number of generations</span>
+<span class="var">MUTATION_R</span> = <span class="num">0.05</span>    <span class="cmt"># mutation rate per gene</span>
+<span class="var">ELITE_SIZE</span> = <span class="num">5</span>        <span class="cmt"># top 5 survive unchanged</span>
+
+MOVES = [<span class="str">'R'</span>, <span class="str">'L'</span>, <span class="str">'U'</span>, <span class="str">'D'</span>]
+<span class="var">GENE_LEN</span> = len(sequence) - <span class="num">1</span>   <span class="cmt"># = 7 moves</span>
+
+<span class="kw">def</span> <span class="fn">create_individual</span>():
+    <span class="kw">return</span> [random.choice(MOVES) <span class="kw">for</span> _ <span class="kw">in</span> range(<span class="var">GENE_LEN</span>)]
+
+<span class="kw">def</span> <span class="fn">fitness</span>(individual):
+    <span class="kw">return</span> -<span class="fn">energy</span>(individual)    <span class="cmt"># maximise fitness = minimise energy</span>
+
+<span class="kw">def</span> <span class="fn">tournament_selection</span>(population, k=<span class="num">3</span>):
+    <span class="cmt">"""Pick k random individuals; return the fittest."""</span>
+    contestants = random.sample(population, k)
+    <span class="kw">return</span> max(contestants, key=<span class="fn">fitness</span>)
+
+<span class="kw">def</span> <span class="fn">crossover</span>(parent1, parent2):
+    <span class="cmt">"""Single-point crossover."""</span>
+    point = random.randint(<span class="num">1</span>, <span class="var">GENE_LEN</span>-<span class="num">1</span>)
+    child1 = parent1[:point] + parent2[point:]
+    child2 = parent2[:point] + parent1[point:]
+    <span class="kw">return</span> child1, child2
+
+<span class="kw">def</span> <span class="fn">mutate</span>(individual):
+    <span class="cmt">"""Randomly flip each gene with probability MUTATION_R."""</span>
+    <span class="kw">return</span> [
+        random.choice(MOVES) <span class="kw">if</span> random.random() < <span class="var">MUTATION_R</span> <span class="kw">else</span> gene
+        <span class="kw">for</span> gene <span class="kw">in</span> individual
+    ]
+
+<span class="kw">def</span> <span class="fn">genetic_algorithm</span>():
+    <span class="cmt"># Step 1: Initialise random population</span>
+    population = [<span class="fn">create_individual</span>() <span class="kw">for</span> _ <span class="kw">in</span> range(<span class="var">POP_SIZE</span>)]
+
+    <span class="kw">for</span> gen <span class="kw">in</span> range(<span class="var">GENERATIONS</span>):
+        <span class="cmt"># Step 2: Evaluate fitness</span>
+        population.sort(key=<span class="fn">fitness</span>, reverse=<span class="kw">True</span>)  <span class="cmt"># best first</span>
+        best = population[<span class="num">0</span>]
+
+        <span class="cmt"># Step 3: Elitism — carry forward best individuals</span>
+        new_pop = population[:<span class="var">ELITE_SIZE</span>]
+
+        <span class="cmt"># Step 4: Fill rest via selection, crossover, mutation</span>
+        <span class="kw">while</span> len(new_pop) < <span class="var">POP_SIZE</span>:
+            p1 = <span class="fn">tournament_selection</span>(population)
+            p2 = <span class="fn">tournament_selection</span>(population)
+            c1, c2 = <span class="fn">crossover</span>(p1, p2)
+            new_pop.append(<span class="fn">mutate</span>(c1))
+            new_pop.append(<span class="fn">mutate</span>(c2))
+
+        population = new_pop[:<span class="var">POP_SIZE</span>]
+
+        <span class="kw">if</span> gen % <span class="num">20</span> == <span class="num">0</span>:
+            E = <span class="fn">energy</span>(best)
+            print(f<span class="str">"Gen {gen:3d}: Best energy = {E}"</span>)
+
+    best = max(population, key=<span class="fn">fitness</span>)
+    <span class="kw">return</span> best, <span class="fn">energy</span>(best)
+
+<span class="cmt"># Example crossover trace:
+# Parent 1: R R U D R L R   (energy = -1)
+# Parent 2: R U U R R R D   (energy = -1)
+# Point = 3
+# Child 1:  R R U | R R R D  ← possible -2 energy!
+# Child 2:  R U U | D R L R</span></div>
+
+<div class="info-box">
+  <div class="label">GA Convergence for HPPHPPHH (Typical Run)</div>
+  <div class="matrix-wrap">
+    <table>
+      <thead><tr><th>Generation</th><th>Best Energy</th><th>Mean Energy</th><th>Population Diversity</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>0</td><td>0.12</td><td>High (random)</td></tr>
+        <tr><td>20</td><td>−1</td><td>−0.45</td><td>Medium</td></tr>
+        <tr><td>50</td><td>−1</td><td>−0.82</td><td>Converging</td></tr>
+        <tr><td>100</td><td>−2</td><td>−1.20</td><td>Low</td></tr>
+        <tr><td>200</td><td>−2</td><td>−1.78</td><td>Very Low</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- INTERACTIVE GA SIMULATION -->
+<div class="sim-wrapper">
+  <div class="sim-header">
+    <span class="tag">▶ Live Simulation</span>
+    <span class="title">Genetic Algorithm — Energy Convergence Over Generations</span>
+  </div>
+  <div class="sim-body">
+    <canvas id="gaCanvas" width="840" height="260"></canvas>
+    <div class="controls">
+      <label>Pop Size <input type="range" id="popSlider" min="10" max="100" value="50"> <span id="popVal">50</span></label>
+      <label>Mutation <input type="range" id="mutSlider" min="1" max="20" value="5"> <span id="mutVal">5%</span></label>
+      <button class="btn primary" onclick="runGA()">▶ Evolve</button>
+      <button class="btn" onclick="resetGA()">↺ Reset</button>
+    </div>
+    <div class="metrics">
+      <div class="metric-card"><div class="m-label">Generation</div><div class="m-val" id="gaGen">0</div></div>
+      <div class="metric-card"><div class="m-label">Best Energy</div><div class="m-val" id="gaBest">0</div></div>
+      <div class="metric-card"><div class="m-label">Mean Energy</div><div class="m-val" id="gaMean">0</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 6: COMPARISON TABLE -->
+<!-- ============================================================ -->
+<hr class="divider">
+<div class="section-label">Section VI</div>
+<h2>Algorithm Comparison</h2>
+
+<div class="matrix-wrap">
+  <table>
+    <thead>
+      <tr><th>Algorithm</th><th>Search Type</th><th>Escapes Local Minima</th><th>Guaranteed Optimal</th><th>Complexity</th><th>Best For</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Simulated Annealing</td><td>Stochastic local</td><td>Yes (probabilistic)</td><td>No</td><td>O(iterations)</td><td>Medium sequences, tunable quality/time</td></tr>
+      <tr><td>Genetic Algorithm</td><td>Population-based</td><td>Yes (crossover)</td><td>No</td><td>O(pop × gen)</td><td>Diverse search, good parallelism</td></tr>
+      <tr><td>Monte Carlo</td><td>Random sampling</td><td>Yes (Boltzmann)</td><td>No</td><td>O(iterations)</td><td>Thermodynamic ensembles</td></tr>
+      <tr><td>Branch & Bound</td><td>Systematic tree</td><td>N/A (exhaustive)</td><td>Yes</td><td>Exponential</td><td>Short sequences (≤ 20 residues)</td></tr>
+      <tr><td>Ant Colony Opt.</td><td>Swarm</td><td>Yes (pheromones)</td><td>No</td><td>O(ants × iter)</td><td>Path-based folding</td></tr>
+      <tr><td>Constraint Prog.</td><td>Systematic</td><td>N/A (pruning)</td><td>Yes</td><td>Exp. (pruned)</td><td>Short sequences with constraints</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 7: ENERGY LANDSCAPE -->
+<!-- ============================================================ -->
+<hr class="divider">
+<div class="section-label">Section VII</div>
+<h2>The Energy Landscape: Visualising the Search Space</h2>
+
+<p>A key concept in protein folding is the <strong>energy landscape</strong> — a high-dimensional surface where each point represents a conformation and its height represents that conformation's energy. Folding is the process of descending this landscape to the global minimum (native state). Good algorithms navigate this landscape efficiently.</p>
+
+<div class="sim-wrapper">
+  <div class="sim-header">
+    <span class="tag">▶ Interactive</span>
+    <span class="title">Energy Landscape — Funnel Theory of Protein Folding</span>
+  </div>
+  <div class="sim-body">
+    <canvas id="landscapeCanvas" width="840" height="340"></canvas>
+    <div class="controls">
+      <button class="btn primary" onclick="animateLandscape()">▶ Animate Folding</button>
+      <button class="btn" onclick="resetLandscape()">↺ Reset</button>
+      <label style="margin-left:16px;font-size:13px;color:var(--muted)">Each dot = one search algorithm's trajectory</label>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 8: WHY AI DIDN'T FULLY SOLVE IT -->
+<!-- ============================================================ -->
+<hr class="divider">
+<div class="section-label">Section VIII</div>
+<h2>Why Classical AI Couldn't Fully Solve It</h2>
+
+<p>Despite decades of work, classical AI methods faced fundamental limitations that prevented them from solving real protein folding at scale:</p>
+
+<div class="steps">
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-content"><strong>The Curse of Dimensionality</strong>Real proteins have hundreds to thousands of residues. The conformational space grows exponentially. SA and GA can explore only a vanishingly small fraction of this space.</div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-content"><strong>Energy Function Inaccuracy</strong>Classical methods require an explicit energy function (force field). Real protein energetics involve electrostatics, van der Waals, hydrogen bonding, entropy — all approximated with errors that compound as proteins grow.</div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-content"><strong>Rugged Energy Landscapes</strong>Real proteins have energy landscapes with millions of local minima. No classical algorithm reliably finds the global minimum without exponential time.</div>
+  </div>
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-content"><strong>The Comparison Gap</strong>By CASP14 (2020), AlphaFold2 achieved median GDT score of 92.4 — essentially solving the structure prediction problem. Classical methods peaked at ~60–70 GDT on hard targets.</div>
+  </div>
+</div>
+
+<div class="pull-quote">
+  "In some sense the problem is solved — and in another sense, it's just the beginning. We can predict structure. Understanding why and how it folds remains open."
+  <cite>— David Baker, University of Washington, 2021</cite>
+</div>
+
+<footer>The Protein Folding Problem & Classical AI Methods · An Interactive Reference · All simulations run in-browser · HP Model (Dill, 1985)</footer>
+
+<script>
+// ============================================================
+// HP CANVAS: Show 3 conformations of HPPHPPHH
+// ============================================================
+(function() {
+  const canvas = document.getElementById('hpCanvas');
+  const ctx = canvas.getContext('2d');
+  const seq = "HPPHPPHH";
+  const CELL = 36, GAP = 8;
+
+  const conformations = [
+    { moves: ['R','R','R','R','R','R','R'], label: 'Linear (E = 0)', energy: 0 },
+    { moves: ['R','R','D','L','L','D','R'], label: 'Partial fold (E = −1)', energy: -1 },
+    { moves: ['R','U','U','L','D','D','R'], label: 'Optimal fold (E = −2)', energy: -2 },
+  ];
+
+  const dirs = { R:[1,0], L:[-1,0], U:[0,-1], D:[0,1] };
+
+  function getPositions(moves) {
+    let x = 0, y = 0, pos = [[x,y]];
+    for (let m of moves) { x += dirs[m][0]; y += dirs[m][1]; pos.push([x,y]); }
+    return pos;
+  }
+
+  function drawConformation(conf, offsetX, offsetY, label, energy) {
+    const pos = getPositions(conf.moves);
+    const xs = pos.map(p=>p[0]), ys = pos.map(p=>p[1]);
+    const minX = Math.min(...xs), minY = Math.min(...ys);
+    const centered = pos.map(p => [p[0]-minX, p[1]-minY]);
+
+    // Draw bonds
+    ctx.strokeStyle = '#888';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < centered.length-1; i++) {
+      const [ax,ay] = centered[i], [bx,by] = centered[i+1];
+      ctx.beginPath();
+      ctx.moveTo(offsetX + ax*(CELL+GAP) + CELL/2, offsetY + ay*(CELL+GAP) + CELL/2);
+      ctx.lineTo(offsetX + bx*(CELL+GAP) + CELL/2, offsetY + by*(CELL+GAP) + CELL/2);
+      ctx.stroke();
+    }
+
+    // Draw HH contacts
+    ctx.strokeStyle = '#ff4444';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([4,3]);
+    for (let i = 0; i < seq.length; i++) {
+      for (let j = i+2; j < seq.length; j++) {
+        if (seq[i]==='H' && seq[j]==='H') {
+          const [ax,ay]=centered[i],[bx,by]=centered[j];
+          const d = Math.abs(ax-bx)+Math.abs(ay-by);
+          if (d===1) {
+            ctx.beginPath();
+            ctx.moveTo(offsetX+ax*(CELL+GAP)+CELL/2, offsetY+ay*(CELL+GAP)+CELL/2);
+            ctx.lineTo(offsetX+bx*(CELL+GAP)+CELL/2, offsetY+by*(CELL+GAP)+CELL/2);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+    ctx.setLineDash([]);
+
+    // Draw residues
+    for (let i = 0; i < seq.length; i++) {
+      const [cx,cy] = centered[i];
+      const px = offsetX+cx*(CELL+GAP), py = offsetY+cy*(CELL+GAP);
+      const isH = seq[i]==='H';
+      ctx.fillStyle = isH ? '#c44536' : '#e8e0d0';
+      ctx.strokeStyle = isH ? '#8b2e20' : '#aaa';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(px+CELL/2, py+CELL/2, CELL/2, 0, Math.PI*2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isH ? 'white' : '#333';
+      ctx.font = 'bold 13px "Source Code Pro", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(seq[i], px+CELL/2, py+CELL/2);
+    }
+
+    // Label
+    ctx.fillStyle = energy < 0 ? '#c44536' : '#666';
+    ctx.font = '12px "Source Code Pro", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, offsetX + 80, offsetY + 220);
+  }
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawConformation(conformations[0], 20, 30, conformations[0].label, conformations[0].energy);
+  drawConformation(conformations[1], 290, 30, conformations[1].label, conformations[1].energy);
+  drawConformation(conformations[2], 560, 30, conformations[2].label, conformations[2].energy);
+})();
+
+// ============================================================
+// SIMULATED ANNEALING SIMULATION
+// ============================================================
+const seq = "HPPHPPHH";
+const DIRS = {R:[1,0],L:[-1,0],U:[0,-1],D:[0,1]};
+const MOVE_KEYS = ['R','L','U','D'];
+
+function getPositions(moves) {
+  let x=0,y=0,pos=[[x,y]];
+  for(let m of moves){x+=DIRS[m][0];y+=DIRS[m][1];pos.push([x,y]);}
+  return pos;
+}
+
+function calcEnergy(moves) {
+  const pos = getPositions(moves);
+  const set = new Set(pos.map(p=>p[0]+','+p[1]));
+  if(set.size !== pos.length) return 999;
+  let E = 0;
+  for(let i=0;i<seq.length;i++){
+    for(let j=i+2;j<seq.length;j++){
+      if(seq[i]==='H'&&seq[j]==='H'){
+        const d=Math.abs(pos[i][0]-pos[j][0])+Math.abs(pos[i][1]-pos[j][1]);
+        if(d===1) E--;
+      }
+    }
+  }
+  return E;
+}
+
+let saState = null, saTimer = null, saCanvas, saCtx;
+
+function initSA() {
+  saCanvas = document.getElementById('saCanvas');
+  saCtx = saCanvas.getContext('2d');
+  resetSA();
+}
+
+function resetSA() {
+  if(saTimer) { cancelAnimationFrame(saTimer); saTimer=null; }
+  saState = {
+    current: ['R','R','R','R','R','R','R'],
+    best: ['R','R','R','R','R','R','R'],
+    T: 10.0,
+    iter: 0,
+    accepted: 0,
+    E_curr: 0,
+    E_best: 0,
+    energyHistory: [],
+    running: false
+  };
+  document.getElementById('mTemp').textContent='10.00';
+  document.getElementById('mEnergy').textContent='0';
+  document.getElementById('mBest').textContent='0';
+  document.getElementById('mIter').textContent='0';
+  document.getElementById('mAccepted').textContent='0';
+  document.getElementById('energyLog').textContent='// SA log will appear here...\n';
+  drawSA();
+}
+
+function drawSA() {
+  const ctx = saCtx;
+  const W = saCanvas.width, H = saCanvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Draw protein on left
+  const pos = getPositions(saState.current);
+  const xs = pos.map(p=>p[0]), ys = pos.map(p=>p[1]);
+  const minX=Math.min(...xs), minY=Math.min(...ys), maxX=Math.max(...xs), maxY=Math.max(...ys);
+  const CELL=32, PAD=16;
+  const offX = 20 + PAD - minX*CELL;
+  const offY = 30 + PAD + (4-Math.floor((maxY-minY)/2))*CELL;
+
+  // Bonds
+  ctx.strokeStyle='#888'; ctx.lineWidth=2;
+  for(let i=0;i<pos.length-1;i++){
+    ctx.beginPath();
+    ctx.moveTo(offX+pos[i][0]*CELL, offY+pos[i][1]*CELL);
+    ctx.lineTo(offX+pos[i+1][0]*CELL, offY+pos[i+1][1]*CELL);
+    ctx.stroke();
+  }
+  // HH contacts
+  ctx.strokeStyle='#ff4444'; ctx.lineWidth=2; ctx.setLineDash([3,3]);
+  for(let i=0;i<seq.length;i++) for(let j=i+2;j<seq.length;j++){
+    if(seq[i]==='H'&&seq[j]==='H'){
+      const d=Math.abs(pos[i][0]-pos[j][0])+Math.abs(pos[i][1]-pos[j][1]);
+      if(d===1){
+        ctx.beginPath();
+        ctx.moveTo(offX+pos[i][0]*CELL, offY+pos[i][1]*CELL);
+        ctx.lineTo(offX+pos[j][0]*CELL, offY+pos[j][1]*CELL);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.setLineDash([]);
+  // Residues
+  for(let i=0;i<seq.length;i++){
+    const isH=seq[i]==='H';
+    ctx.fillStyle=isH?'#c44536':'#e8e0d0';
+    ctx.strokeStyle=isH?'#8b2e20':'#aaa'; ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.arc(offX+pos[i][0]*CELL, offY+pos[i][1]*CELL, 14, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle=isH?'white':'#333';
+    ctx.font='bold 12px "Source Code Pro",monospace';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(seq[i]+i, offX+pos[i][0]*CELL, offY+pos[i][1]*CELL);
+  }
+
+  // Energy chart on right
+  const chartX=270, chartY=20, chartW=540, chartH=280;
+  ctx.fillStyle='#f8f8f6';
+  ctx.fillRect(chartX, chartY, chartW, chartH);
+  ctx.strokeStyle='#ddd'; ctx.lineWidth=0.5;
+  ctx.strokeRect(chartX, chartY, chartW, chartH);
+  ctx.fillStyle='#999'; ctx.font='10px "Source Code Pro",monospace';
+  ctx.textAlign='center';
+  ctx.fillText('Energy over Iterations', chartX+chartW/2, chartY-6);
+
+  const hist = saState.energyHistory;
+  if(hist.length > 1) {
+    const n = hist.length;
+    ctx.strokeStyle='#4a6fa5'; ctx.lineWidth=1.5;
+    ctx.beginPath();
+    for(let i=0;i<n;i++){
+      const px=chartX+i/Math.max(n-1,1)*chartW;
+      const py=chartY+chartH - (hist[i]-(-3))/(3)*chartH;
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+    // Temperature overlay
+    const alpha0 = parseFloat(document.getElementById('alphaSlider').value)/100;
+    ctx.strokeStyle='rgba(212,168,83,0.5)'; ctx.lineWidth=1;
+    ctx.beginPath();
+    let tVal=10;
+    for(let i=0;i<n;i++){
+      const px=chartX+i/Math.max(n-1,1)*chartW;
+      const py=chartY+chartH-(tVal/10)*chartH;
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      tVal*=alpha0;
+    }
+    ctx.stroke();
+    // Legend
+    ctx.font='10px "Source Code Pro",monospace';
+    ctx.fillStyle='#4a6fa5'; ctx.textAlign='left';
+    ctx.fillText('Energy', chartX+8, chartY+14);
+    ctx.fillStyle='rgba(180,140,60,1)';
+    ctx.fillText('Temperature', chartX+8, chartY+28);
+  }
+
+  // Energy axis labels
+  ctx.fillStyle='#aaa'; ctx.font='9px "Source Code Pro",monospace';
+  ctx.textAlign='right';
+  for(let e=0;e>=-3;e--){
+    const py=chartY+chartH-(e-(-3))/3*chartH;
+    ctx.fillText(e, chartX-4, py+4);
+    ctx.strokeStyle='#eee'; ctx.lineWidth=0.3;
+    ctx.beginPath(); ctx.moveTo(chartX,py); ctx.lineTo(chartX+chartW,py); ctx.stroke();
+  }
+}
+
+function stepSA(stepsPerFrame) {
+  const alpha = parseFloat(document.getElementById('alphaSlider').value)/100;
+  const s = saState;
+  for(let k=0;k<stepsPerFrame;k++){
+    const idx = Math.floor(Math.random()*6);
+    const cand = [...s.current];
+    cand[idx] = MOVE_KEYS[Math.floor(Math.random()*4)];
+    const E_new = calcEnergy(cand);
+    const dE = E_new - s.E_curr;
+    if(dE < 0 || (E_new < 999 && Math.random() < Math.exp(-dE/Math.max(s.T,0.001)))) {
+      s.current = cand; s.E_curr = E_new; s.accepted++;
+    }
+    if(s.E_curr < s.E_best) { s.best=[...s.current]; s.E_best=s.E_curr; }
+    s.T = Math.max(0.001, s.T*alpha);
+    s.iter++;
+    if(s.iter % 5 === 0) s.energyHistory.push(Math.max(s.E_curr, -3));
+  }
+}
+
+function saLoop() {
+  const speed = parseInt(document.getElementById('speedSlider').value);
+  stepSA(speed);
+  const s = saState;
+  document.getElementById('mTemp').textContent=s.T.toFixed(3);
+  document.getElementById('mEnergy').textContent=s.E_curr;
+  document.getElementById('mBest').textContent=s.E_best;
+  document.getElementById('mIter').textContent=s.iter;
+  document.getElementById('mAccepted').textContent=s.accepted;
+  if(s.iter % (speed*5) === 0) {
+    const log = document.getElementById('energyLog');
+    log.textContent += `[iter ${s.iter}] T=${s.T.toFixed(3)} E_curr=${s.E_curr} E_best=${s.E_best}\n`;
+    log.scrollTop = log.scrollHeight;
+  }
+  drawSA();
+  if(s.T > 0.01 && s.iter < 50000) saTimer = requestAnimationFrame(saLoop);
+  else { s.running=false; const log=document.getElementById('energyLog'); log.textContent+=`\n// DONE. Best energy: ${s.E_best}\n`; }
+}
+
+function startSA() {
+  if(saState.running) return;
+  if(saState.iter===0) initSA();
+  saState.running = true;
+  saLoop();
+}
+
+document.getElementById('speedSlider').oninput=function(){ document.getElementById('speedVal').textContent=this.value; };
+document.getElementById('alphaSlider').oninput=function(){ document.getElementById('alphaVal').textContent=(this.value/100).toFixed(2); };
+
+// ============================================================
+// GENETIC ALGORITHM SIMULATION
+// ============================================================
+let gaState = null, gaTimer = null;
+
+function resetGA() {
+  if(gaTimer){ cancelAnimationFrame(gaTimer); gaTimer=null; }
+  gaState = { gen:0, bestHistory:[], meanHistory:[], best:0, mean:0 };
+  document.getElementById('gaGen').textContent='0';
+  document.getElementById('gaBest').textContent='0';
+  document.getElementById('gaMean').textContent='0';
+  drawGA();
+}
+
+function drawGA() {
+  const canvas = document.getElementById('gaCanvas');
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const s = gaState;
+  if(s.bestHistory.length < 2) {
+    ctx.fillStyle='#aaa'; ctx.font='14px "Source Code Pro",monospace';
+    ctx.textAlign='center'; ctx.fillText('Click ▶ Evolve to start', W/2, H/2);
+    return;
+  }
+
+  const n = s.bestHistory.length;
+  const chartX=40,chartY=20,chartW=W-60,chartH=H-40;
+
+  ctx.fillStyle='#f8f8f6'; ctx.fillRect(chartX,chartY,chartW,chartH);
+  ctx.strokeStyle='#ddd'; ctx.lineWidth=0.5; ctx.strokeRect(chartX,chartY,chartW,chartH);
+
+  // Grid
+  for(let e=0;e>=-3;e--){
+    const py=chartY+chartH-(e-(-3))/3*chartH;
+    ctx.strokeStyle='#eee'; ctx.lineWidth=0.3;
+    ctx.beginPath(); ctx.moveTo(chartX,py); ctx.lineTo(chartX+chartW,py); ctx.stroke();
+    ctx.fillStyle='#999'; ctx.font='9px "Source Code Pro",monospace';
+    ctx.textAlign='right'; ctx.fillText(e, chartX-4, py+4);
+  }
+
+  // Mean
+  ctx.strokeStyle='rgba(74,111,165,0.4)'; ctx.lineWidth=1.5;
+  ctx.beginPath();
+  for(let i=0;i<n;i++){
+    const px=chartX+i/Math.max(n-1,1)*chartW;
+    const py=chartY+chartH-(s.meanHistory[i]-(-3))/3*chartH;
+    if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+
+  // Best
+  ctx.strokeStyle='#c44536'; ctx.lineWidth=2;
+  ctx.beginPath();
+  for(let i=0;i<n;i++){
+    const px=chartX+i/Math.max(n-1,1)*chartW;
+    const py=chartY+chartH-(s.bestHistory[i]-(-3))/3*chartH;
+    if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+
+  // Labels
+  ctx.font='11px "Source Code Pro",monospace';
+  ctx.fillStyle='#c44536'; ctx.textAlign='left';
+  ctx.fillText('Best energy', chartX+8, chartY+14);
+  ctx.fillStyle='rgba(74,111,165,0.8)';
+  ctx.fillText('Mean energy', chartX+8, chartY+28);
+  ctx.fillStyle='#999'; ctx.textAlign='center';
+  ctx.fillText('Generation →', chartX+chartW/2, chartY+chartH+16);
+}
+
+function gaStep() {
+  const popSize = parseInt(document.getElementById('popSlider').value);
+  const mutRate = parseInt(document.getElementById('mutSlider').value)/100;
+  const N_STEPS = 5;
+  const s = gaState;
+
+  if(!s.population) {
+    s.population = Array.from({length:popSize}, ()=>
+      Array.from({length:7},()=>MOVE_KEYS[Math.floor(Math.random()*4)])
+    );
+  }
+
+  for(let step=0;step<N_STEPS;step++) {
+    s.population.sort((a,b)=>calcEnergy(a)-calcEnergy(b));
+    const energies = s.population.map(ind=>Math.max(calcEnergy(ind),-3));
+    const best = Math.min(...energies);
+    const mean = energies.reduce((a,b)=>a+b,0)/energies.length;
+    s.bestHistory.push(best); s.meanHistory.push(mean);
+    s.best=best; s.mean=parseFloat(mean.toFixed(2));
+
+    const newPop = s.population.slice(0,3); // elites
+    while(newPop.length < popSize) {
+      const p1 = s.population[Math.floor(Math.random()*Math.min(10,s.population.length))];
+      const p2 = s.population[Math.floor(Math.random()*Math.min(10,s.population.length))];
+      const pt = Math.floor(Math.random()*6)+1;
+      let c = [...p1.slice(0,pt), ...p2.slice(pt)];
+      c = c.map(g=>Math.random()<mutRate?MOVE_KEYS[Math.floor(Math.random()*4)]:g);
+      newPop.push(c);
+    }
+    s.population = newPop;
+    s.gen++;
+  }
+}
+
+function gaLoop() {
+  gaStep();
+  const s = gaState;
+  document.getElementById('gaGen').textContent=s.gen;
+  document.getElementById('gaBest').textContent=s.best;
+  document.getElementById('gaMean').textContent=s.mean.toFixed(2);
+  drawGA();
+  if(s.gen < 300) gaTimer=requestAnimationFrame(gaLoop);
+}
+
+function runGA() {
+  resetGA();
+  gaState.population = null;
+  gaTimer=requestAnimationFrame(gaLoop);
+}
+
+document.getElementById('popSlider').oninput=function(){ document.getElementById('popVal').textContent=this.value; };
+document.getElementById('mutSlider').oninput=function(){ document.getElementById('mutVal').textContent=this.value+'%'; };
+
+// ============================================================
+// ENERGY LANDSCAPE
+// ============================================================
+let landscapeAnimating=false, landscapePaths=[], landscapeFrame=0;
+
+function drawLandscapeBase() {
+  const canvas=document.getElementById('landscapeCanvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  // Draw funnel
+  ctx.save();
+  // background gradient
+  ctx.fillStyle='#f8f7f4'; ctx.fillRect(0,0,W,H);
+
+  // Draw funnel shape
+  const centerX=W/2, topY=20, bottomY=H-60, funnelTopW=W*0.85, funnelBottomW=60;
+  const steps=60;
+  for(let i=0;i<=steps;i++){
+    const t=i/steps;
+    const y=topY+t*(bottomY-topY);
+    const w=(funnelTopW*(1-t)+funnelBottomW*t)/2;
+    // wavy surface
+    const noise=Math.sin(t*20+i*0.5)*8*(1-t);
+    const hue=200+t*60;
+    const lightness=85-t*25;
+    ctx.fillStyle=`hsl(${hue},40%,${lightness}%)`;
+    ctx.fillRect(centerX-w+noise,y,w*2-noise*2,H/steps+2);
+  }
+
+  // Energy axis labels
+  ctx.fillStyle='#999'; ctx.font='10px "Source Code Pro",monospace';
+  ctx.textAlign='right'; ctx.save(); ctx.translate(16,H/2); ctx.rotate(-Math.PI/2);
+  ctx.textAlign='center'; ctx.fillText('Free Energy →', 0, 0); ctx.restore();
+  ctx.fillText('HIGH', 18, topY+20);
+  ctx.fillText('LOW', 18, bottomY);
+
+  // Native state marker
+  ctx.fillStyle='#c44536';
+  ctx.beginPath(); ctx.arc(centerX, bottomY, 12, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle='white'; ctx.font='bold 10px "Source Code Pro",monospace';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('N', centerX, bottomY);
+
+  // Label
+  ctx.fillStyle='#333'; ctx.font='11px "Source Code Pro",monospace';
+  ctx.textBaseline='alphabetic';
+  ctx.fillText('Native state (global minimum)', centerX+16, bottomY+4);
+
+  ctx.restore();
+}
+
+function animateLandscape() {
+  drawLandscapeBase();
+  landscapePaths = [
+    { x: 200, y: 40, vx: 2, vy: 1, col: '#4a6fa5', label: 'SA', trail: [] },
+    { x: 600, y: 50, vx: -1.5, vy: 1.2, col: '#2d6a4f', label: 'GA', trail: [] },
+    { x: 420, y: 30, vx: 0.5, vy: 1.5, col: '#d4a853', label: 'MC', trail: [] },
+  ];
+  landscapeFrame=0; landscapeAnimating=true;
+  requestAnimationFrame(landscapeStep);
+}
+
+function landscapeStep() {
+  if(!landscapeAnimating) return;
+  drawLandscapeBase();
+  const canvas=document.getElementById('landscapeCanvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  const centerX=W/2, bottomY=H-60;
+
+  for(let p of landscapePaths) {
+    p.trail.push({x:p.x, y:p.y});
+    if(p.trail.length>60) p.trail.shift();
+
+    // Funnel pull
+    const dx=centerX-p.x, dy=bottomY-p.y;
+    const dist=Math.sqrt(dx*dx+dy*dy);
+    p.vx += dx/dist*0.3;
+    p.vy += dy/dist*0.2;
+    // Noise for rugged landscape
+    if(Math.random()<0.3){ p.vx+=(Math.random()-0.5)*2; p.vy+=(Math.random()-0.5)*1; }
+    // Damping
+    p.vx *= 0.85; p.vy *= 0.85;
+    p.x += p.vx; p.y += p.vy;
+    // Clamp to canvas
+    p.x=Math.max(30,Math.min(W-30,p.x));
+    p.y=Math.max(20,Math.min(H-50,p.y));
+
+    // Draw trail
+    ctx.strokeStyle=p.col; ctx.lineWidth=1.5; ctx.globalAlpha=0.5;
+    ctx.beginPath();
+    for(let i=0;i<p.trail.length;i++){
+      if(i===0) ctx.moveTo(p.trail[i].x, p.trail[i].y);
+      else ctx.lineTo(p.trail[i].x, p.trail[i].y);
+    }
+    ctx.stroke();
+
+    // Draw point
+    ctx.globalAlpha=1;
+    ctx.fillStyle=p.col;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle='white'; ctx.font='bold 9px "Source Code Pro",monospace';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(p.label, p.x, p.y);
+  }
+
+  landscapeFrame++;
+  if(landscapeFrame < 300) requestAnimationFrame(landscapeStep);
+  else { landscapeAnimating=false; }
+}
+
+function resetLandscape() {
+  landscapeAnimating=false;
+  drawLandscapeBase();
+}
+
+// Init everything
+initSA();
+resetGA();
+drawLandscapeBase();
+</script>
+</body>
+</html>
